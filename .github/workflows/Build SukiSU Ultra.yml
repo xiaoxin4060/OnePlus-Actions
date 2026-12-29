@@ -417,37 +417,14 @@ jobs:
                 echo "#include <linux/zswap.h> Line not found. Adding missing header"
                 sed -i '/#include <linux\/sched\/sysctl.h>/a #include <linux\/zswap.h>' ./mm/memory.c
               fi
-              
               echo "===== DIAG task_mmu.c last_vma_end 上下文 ====="
-
-              
-              grep -n -B2 -A3 'last_vma_end' ./fs/proc/task_mmu.c | head -60
-
-              
-              echo "===== DIAG SUSFS 标记数 ====="
-
-              
-              grep -c 'SUSFS_IS_INODE_SUS_MAP' ./fs/proc/task_mmu.c || true
-
-              
+              grep -n -B1 -A3 'last_vma_end' ./fs/proc/task_mmu.c | head -40
               if ! grep -qF 'SUSFS_IS_INODE_SUS_MAP' ./fs/proc/task_mmu.c; then
-
-              
-                echo "Temporarily expand the last_vma_end if block (loose match)."
-
-              
-                perl -i -0pe 's/(if \(vma->vm_end > last_vma_end\))\s*\n(\s*)(smap_gather_stats\(vma, &mss, last_vma_end\);)/$1 {\n$2$3\n$2last_vma_end = vma->vm_end;\n$2}/g' ./fs/proc/task_mmu.c
-
-              
-                echo "===== DIAG after expand ====="
-
-              
-                grep -n -A4 'last_vma_end) {' ./fs/proc/task_mmu.c | head -20
-
-              
+                echo "Temporarily SHRINK the last_vma_end if block (kernel is newer than patch expects)."
+                perl -i -0pe 's/(if \(vma->vm_end > last_vma_end\)) \{\n(\s*)(smap_gather_stats\(vma, &mss, last_vma_end\);)\n\s*last_vma_end = vma->vm_end;\n(\s*)\}/$1\n$2$3\n$2last_vma_end = vma->vm_end;/g' ./fs/proc/task_mmu.c
+                echo "===== DIAG after shrink ====="
+                grep -n -A3 'if (vma->vm_end > last_vma_end)' ./fs/proc/task_mmu.c | head -20
                 fake_patched_expand=1
-
-              
               fi
             fi
             if [ "${{ github.event.inputs.ANDROID_VERSION }}" = "android12" ] && [ "${{ github.event.inputs.KERNEL_VERSION }}" = "5.10" ]; then
@@ -486,11 +463,10 @@ jobs:
             # Revert Fake kernel patch
             if [ "$fake_patched_expand" = 1 ]; then
               if [ "${{ github.event.inputs.ANDROID_VERSION }}" = "android15" ] && [ "${{ github.event.inputs.KERNEL_VERSION }}" = "6.6" ]; then
-                perl -i -0pe 's/(if \(vma->vm_end > last_vma_end\)) \{\n(\s*)(smap_gather_stats\(vma, &mss, last_vma_end\);)\n\s*last_vma_end = vma->vm_end;\n\s*\}/$1\n$2$3/g' ./fs/proc/task_mmu.c
 
-                echo "===== DIAG after revert ====="
-
-                grep -n -A2 'last_vma_end)' ./fs/proc/task_mmu.c | head -12
+                perl -i -0pe 's/(if \(vma->vm_end > last_vma_end\))\n(\s*)(smap_gather_stats\(vma, &mss, last_vma_end\);)\n(\s*)last_vma_end = vma->vm_end;/$1 {\n$2$3\n$2last_vma_end = vma->vm_end;\n$4}/g' ./fs/proc/task_mmu.c
+                echo "===== DIAG after restore ====="
+                grep -n -A4 'if (vma->vm_end > last_vma_end)' ./fs/proc/task_mmu.c | head -12
               fi
             fi
             
