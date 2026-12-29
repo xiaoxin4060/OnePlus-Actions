@@ -537,6 +537,12 @@ jobs:
           echo "⚙️ 正在配置内核编译选项..."
           
           echo "📦 启用 KSU 支持..."
+          # Droidspaces: kABI 补丁 + IPC 配置（必须和 KSU 一起写进 gki_defconfig）
+          patch -d ./common -p1 --forward < ../patches/001.droidspaces_sysvipc_kabi.patch || echo "kabi patch already applied"
+          for opt in CONFIG_SYSVIPC CONFIG_POSIX_MQUEUE CONFIG_IPC_NS CONFIG_PID_NS CONFIG_DEVTMPFS CONFIG_NETFILTER_XT_MATCH_ADDRTYPE CONFIG_USER_NS; do
+            echo "$opt=y" >> ./common/arch/arm64/configs/gki_defconfig
+          done
+          grep -E "^CONFIG_(SYSVIPC|POSIX_MQUEUE|IPC_NS|PID_NS)=" ./common/arch/arm64/configs/gki_defconfig
           echo "CONFIG_KSU=y" >> ./common/arch/arm64/configs/gki_defconfig
           
           if [ "${{ github.event.inputs.KPM }}" == "On" ]; then
@@ -654,16 +660,6 @@ jobs:
             sudo apt install libelf-dev
             cd kernel_workspace/kernel_platform/common
             # 生成 UAPI headers，否则 SukiSU preinit 会被禁用导致链接失败
-            # Droidspaces: 应用 kABI 补丁并打开 IPC 配置
-            cd /home/runner/work/OnePlus-Actions/OnePlus-Actions && git checkout Build -- patches/001.droidspaces_sysvipc_kabi.patch 2>/dev/null || true
-            if [ -f ../../patches/001.droidspaces_sysvipc_kabi.patch ]; then patch -p1 --forward < ../../patches/001.droidspaces_sysvipc_kabi.patch; fi
-            for opt in CONFIG_SYSVIPC CONFIG_POSIX_MQUEUE CONFIG_IPC_NS CONFIG_PID_NS CONFIG_DEVTMPFS CONFIG_NETFILTER_XT_MATCH_ADDRTYPE CONFIG_USER_NS; do
-              if grep -q "^# $opt is not set" arch/arm64/configs/gki_defconfig; then sed -i "s/^# $opt is not set/$opt=y/" arch/arm64/configs/gki_defconfig; fi
-              grep -q "^$opt=" arch/arm64/configs/gki_defconfig || echo "$opt=y" >> arch/arm64/configs/gki_defconfig
-            done
-            grep -E "^CONFIG_(SYSVIPC|POSIX_MQUEUE|IPC_NS|PID_NS|DEVTMPFS|NETFILTER_XT_MATCH_ADDRTYPE|USER_NS)=" arch/arm64/configs/gki_defconfig
-            cd - >/dev/null
-            make ARCH=arm64 O=out headers_install INSTALL_HDR_PATH=out/usr 2>&1 | tail -2 || true
             ls out/usr/include/linux/unistd.h && echo "✅ UAPI headers ready"
             make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC="ccache clang" RUSTC=../../prebuilts/rust/linux-x86/1.73.0b/bin/rustc PAHOLE=../../prebuilts/kernel-build-tools/linux-x86/bin/pahole LD=ld.lld HOSTLD=ld.lld O=out KCFLAGS+=-O2 HOSTCFLAGS="-Wno-error -Wno-incompatible-pointer-types-discards-qualifiers" gki_defconfig all
 
@@ -673,16 +669,6 @@ jobs:
             sudo apt install libelf-dev
             cd kernel_workspace/kernel_platform/common
             # 生成 UAPI headers，否则 SukiSU preinit 会被禁用导致链接失败
-            # Droidspaces: 应用 kABI 补丁并打开 IPC 配置
-            cd /home/runner/work/OnePlus-Actions/OnePlus-Actions && git checkout Build -- patches/001.droidspaces_sysvipc_kabi.patch 2>/dev/null || true
-            if [ -f ../../patches/001.droidspaces_sysvipc_kabi.patch ]; then patch -p1 --forward < ../../patches/001.droidspaces_sysvipc_kabi.patch; fi
-            for opt in CONFIG_SYSVIPC CONFIG_POSIX_MQUEUE CONFIG_IPC_NS CONFIG_PID_NS CONFIG_DEVTMPFS CONFIG_NETFILTER_XT_MATCH_ADDRTYPE CONFIG_USER_NS; do
-              if grep -q "^# $opt is not set" arch/arm64/configs/gki_defconfig; then sed -i "s/^# $opt is not set/$opt=y/" arch/arm64/configs/gki_defconfig; fi
-              grep -q "^$opt=" arch/arm64/configs/gki_defconfig || echo "$opt=y" >> arch/arm64/configs/gki_defconfig
-            done
-            grep -E "^CONFIG_(SYSVIPC|POSIX_MQUEUE|IPC_NS|PID_NS|DEVTMPFS|NETFILTER_XT_MATCH_ADDRTYPE|USER_NS)=" arch/arm64/configs/gki_defconfig
-            cd - >/dev/null
-            make ARCH=arm64 O=out headers_install INSTALL_HDR_PATH=out/usr 2>&1 | tail -2 || true
             ls out/usr/include/linux/unistd.h && echo "UAPI headers ready"
             make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC="ccache clang" RUSTC=../../prebuilts/rust/linux-x86/1.73.0b/bin/rustc PAHOLE=../../prebuilts/kernel-build-tools/linux-x86/bin/pahole LD=ld.lld HOSTLD=ld.lld O=out KCFLAGS+=-O2  HOSTCFLAGS="-Wno-error -Wno-incompatible-pointer-types-discards-qualifiers" gki_defconfig all
             
@@ -692,16 +678,6 @@ jobs:
             sudo apt install libelf-dev
             cd kernel_workspace/kernel_platform/common
             # 生成 UAPI headers，否则 SukiSU preinit 会被禁用导致链接失败
-            # Droidspaces: 应用 kABI 补丁并打开 IPC 配置
-            cd /home/runner/work/OnePlus-Actions/OnePlus-Actions && git checkout Build -- patches/001.droidspaces_sysvipc_kabi.patch 2>/dev/null || true
-            if [ -f ../../patches/001.droidspaces_sysvipc_kabi.patch ]; then patch -p1 --forward < ../../patches/001.droidspaces_sysvipc_kabi.patch; fi
-            for opt in CONFIG_SYSVIPC CONFIG_POSIX_MQUEUE CONFIG_IPC_NS CONFIG_PID_NS CONFIG_DEVTMPFS CONFIG_NETFILTER_XT_MATCH_ADDRTYPE CONFIG_USER_NS; do
-              if grep -q "^# $opt is not set" arch/arm64/configs/gki_defconfig; then sed -i "s/^# $opt is not set/$opt=y/" arch/arm64/configs/gki_defconfig; fi
-              grep -q "^$opt=" arch/arm64/configs/gki_defconfig || echo "$opt=y" >> arch/arm64/configs/gki_defconfig
-            done
-            grep -E "^CONFIG_(SYSVIPC|POSIX_MQUEUE|IPC_NS|PID_NS|DEVTMPFS|NETFILTER_XT_MATCH_ADDRTYPE|USER_NS)=" arch/arm64/configs/gki_defconfig
-            cd - >/dev/null
-            make ARCH=arm64 O=out headers_install INSTALL_HDR_PATH=out/usr 2>&1 | tail -2 || true
             ls out/usr/include/linux/unistd.h && echo "UAPI headers ready"
             make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC="ccache clang" RUSTC=../../prebuilts/rust/linux-x86/1.73.0b/bin/rustc PAHOLE=../../prebuilts/kernel-build-tools/linux-x86/bin/pahole LD=ld.lld HOSTLD=ld.lld O=out HOSTCFLAGS="-Wno-error -Wno-incompatible-pointer-types-discards-qualifiers" gki_defconfig all
             
@@ -711,16 +687,6 @@ jobs:
             sudo apt install libelf-dev
             cd kernel_workspace/kernel_platform/common
             # 生成 UAPI headers，否则 SukiSU preinit 会被禁用导致链接失败
-            # Droidspaces: 应用 kABI 补丁并打开 IPC 配置
-            cd /home/runner/work/OnePlus-Actions/OnePlus-Actions && git checkout Build -- patches/001.droidspaces_sysvipc_kabi.patch 2>/dev/null || true
-            if [ -f ../../patches/001.droidspaces_sysvipc_kabi.patch ]; then patch -p1 --forward < ../../patches/001.droidspaces_sysvipc_kabi.patch; fi
-            for opt in CONFIG_SYSVIPC CONFIG_POSIX_MQUEUE CONFIG_IPC_NS CONFIG_PID_NS CONFIG_DEVTMPFS CONFIG_NETFILTER_XT_MATCH_ADDRTYPE CONFIG_USER_NS; do
-              if grep -q "^# $opt is not set" arch/arm64/configs/gki_defconfig; then sed -i "s/^# $opt is not set/$opt=y/" arch/arm64/configs/gki_defconfig; fi
-              grep -q "^$opt=" arch/arm64/configs/gki_defconfig || echo "$opt=y" >> arch/arm64/configs/gki_defconfig
-            done
-            grep -E "^CONFIG_(SYSVIPC|POSIX_MQUEUE|IPC_NS|PID_NS|DEVTMPFS|NETFILTER_XT_MATCH_ADDRTYPE|USER_NS)=" arch/arm64/configs/gki_defconfig
-            cd - >/dev/null
-            make ARCH=arm64 O=out headers_install INSTALL_HDR_PATH=out/usr 2>&1 | tail -2 || true
             ls out/usr/include/linux/unistd.h && echo "UAPI headers ready"
             make -j$(nproc --all) LLVM_IAS=1 LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC="ccache clang" RUSTC=../../prebuilts/rust/linux-x86/1.73.0b/bin/rustc PAHOLE=../../prebuilts/kernel-build-tools/linux-x86/bin/pahole LD=ld.lld HOSTLD=ld.lld O=out HOSTCFLAGS="-Wno-error -Wno-incompatible-pointer-types-discards-qualifiers" gki_defconfig all
           fi
