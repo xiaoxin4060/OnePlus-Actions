@@ -311,16 +311,11 @@ jobs:
 
           # 下载并执行设置脚本
           echo "🛠️ 正在设置SukiSU Ultra..."
-          curl -LSs "https://raw.githubusercontent.com/SukiSU-Ultra/SukiSU-Ultra/builtin/kernel/setup.sh" | bash -s builtin
+          curl -LSs "https://raw.githubusercontent.com/SukiSU-Nova/SukiSU-Nova/builtin/kernel/setup.sh" | bash -s builtin
           
           cd KernelSU
-          echo "⬇️ 下载SukiSU设置工具..."
-          curl -L -o sukisu_setup.bin https://github.com/Xiaomichael/OnePlus-Actions/raw/Build/script/sukisu_setup.bin
-          chmod +x sukisu_setup.bin
-          
-          ./sukisu_setup.bin
-          rm -rf ./sukisu_setup.bin
-          
+          echo "✅ SukiSU Nova (builtin) 配置完成"
+          grep -c "kernelsu-objs" kernel/Kbuild
           echo "✅ SukiSU Ultra配置完成"
           
       - name: "🔧 Setup Patches | 配置补丁"
