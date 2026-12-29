@@ -543,7 +543,7 @@ jobs:
 
           echo "DIAG_KABI_START"
 
-          grep -n -B3 -A12 "ANDROID_KABI_RESERVE(3)" ./common/include/linux/sched.h | head -40
+          sed -n "1515,1545p" ./common/include/linux/sched.h | cat -A | head -40
 
           echo "DIAG_SYSV_START"
 
