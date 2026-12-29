@@ -222,6 +222,16 @@ jobs:
             ccache-${{ runner.os }}-${{ github.event.inputs.FEIL }}-SukiSU-NoSUSFS
             ccache-${{ runner.os }}-SukiSU-NoSUSFS
 
+      - name: "🔧 Force Install ccache | 强制安装ccache"
+        run: |
+          if ! command -v ccache >/dev/null 2>&1; then
+            echo "📦 ccache 未找到，正在安装..."
+            sudo apt-get update -qq
+            sudo apt-get install -y ccache
+          fi
+          ccache --version
+          echo "✅ ccache 就绪"
+
       - name: "⚙️ Initialize ccache | 初始化ccache"
         run: |
           echo "🔧 正在初始化ccache..."
@@ -240,7 +250,7 @@ jobs:
             echo "⚠️ 未找到ccache命令，跳过初始化"
           fi
           # 显示缓存统计
-          ccache -s
+          command -v ccache >/dev/null 2>&1 && ccache -s || true
           echo "✅ ccache初始化流程完成"
 
       - name: "📥 Install Repo Tool | 安装Repo工具"
