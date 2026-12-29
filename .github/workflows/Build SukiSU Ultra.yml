@@ -660,6 +660,7 @@ jobs:
             sudo apt install libelf-dev
             cd kernel_workspace/kernel_platform/common
             # 生成 UAPI headers，否则 SukiSU preinit 会被禁用导致链接失败
+            make ARCH=arm64 O=out headers_install INSTALL_HDR_PATH=out/usr 2>&1 | tail -2 || true
             ls out/usr/include/linux/unistd.h && echo "✅ UAPI headers ready"
             make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC="ccache clang" RUSTC=../../prebuilts/rust/linux-x86/1.73.0b/bin/rustc PAHOLE=../../prebuilts/kernel-build-tools/linux-x86/bin/pahole LD=ld.lld HOSTLD=ld.lld O=out KCFLAGS+=-O2 HOSTCFLAGS="-Wno-error -Wno-incompatible-pointer-types-discards-qualifiers" gki_defconfig all
 
@@ -669,6 +670,7 @@ jobs:
             sudo apt install libelf-dev
             cd kernel_workspace/kernel_platform/common
             # 生成 UAPI headers，否则 SukiSU preinit 会被禁用导致链接失败
+            make ARCH=arm64 O=out headers_install INSTALL_HDR_PATH=out/usr 2>&1 | tail -2 || true
             ls out/usr/include/linux/unistd.h && echo "UAPI headers ready"
             make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC="ccache clang" RUSTC=../../prebuilts/rust/linux-x86/1.73.0b/bin/rustc PAHOLE=../../prebuilts/kernel-build-tools/linux-x86/bin/pahole LD=ld.lld HOSTLD=ld.lld O=out KCFLAGS+=-O2  HOSTCFLAGS="-Wno-error -Wno-incompatible-pointer-types-discards-qualifiers" gki_defconfig all
             
@@ -678,6 +680,7 @@ jobs:
             sudo apt install libelf-dev
             cd kernel_workspace/kernel_platform/common
             # 生成 UAPI headers，否则 SukiSU preinit 会被禁用导致链接失败
+            make ARCH=arm64 O=out headers_install INSTALL_HDR_PATH=out/usr 2>&1 | tail -2 || true
             ls out/usr/include/linux/unistd.h && echo "UAPI headers ready"
             make -j$(nproc --all) LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC="ccache clang" RUSTC=../../prebuilts/rust/linux-x86/1.73.0b/bin/rustc PAHOLE=../../prebuilts/kernel-build-tools/linux-x86/bin/pahole LD=ld.lld HOSTLD=ld.lld O=out HOSTCFLAGS="-Wno-error -Wno-incompatible-pointer-types-discards-qualifiers" gki_defconfig all
             
@@ -687,6 +690,7 @@ jobs:
             sudo apt install libelf-dev
             cd kernel_workspace/kernel_platform/common
             # 生成 UAPI headers，否则 SukiSU preinit 会被禁用导致链接失败
+            make ARCH=arm64 O=out headers_install INSTALL_HDR_PATH=out/usr 2>&1 | tail -2 || true
             ls out/usr/include/linux/unistd.h && echo "UAPI headers ready"
             make -j$(nproc --all) LLVM_IAS=1 LLVM=1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- CC="ccache clang" RUSTC=../../prebuilts/rust/linux-x86/1.73.0b/bin/rustc PAHOLE=../../prebuilts/kernel-build-tools/linux-x86/bin/pahole LD=ld.lld HOSTLD=ld.lld O=out HOSTCFLAGS="-Wno-error -Wno-incompatible-pointer-types-discards-qualifiers" gki_defconfig all
           fi
