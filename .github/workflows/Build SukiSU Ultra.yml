@@ -225,7 +225,7 @@ jobs:
       - name: "🔧 Force Install ccache | 强制安装ccache"
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y ccache dos2unix libelf-dev build-essential flex bison libssl-dev libncurses-dev liblz4-tool zlib1g-dev libxml2-utils rsync unzip gawk bc python3 git curl
+          sudo apt-get install -y ccache dos2unix libelf-dev build-essential flex bison libssl-dev libncurses-dev lz4 zlib1g-dev libxml2-utils rsync unzip gawk bc python3 git curl
           ccache --version
           dos2unix --version 2>&1 | head -1
           echo "✅ ccache 就绪"
