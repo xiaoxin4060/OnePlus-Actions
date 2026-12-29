@@ -419,10 +419,10 @@ jobs:
               grep -n -B1 -A3 'last_vma_end' ./fs/proc/task_mmu.c | head -40
               if ! grep -qF 'SUSFS_IS_INODE_SUS_MAP' ./fs/proc/task_mmu.c; then
                 echo "Temporarily SHRINK the last_vma_end if block (kernel is newer than patch expects)."
-                perl -i -0pe 's/(if \(vma->vm_end > last_vma_end\)) \{
-(\s*)(smap_gather_stats\(vma, &mss, last_vma_end\);)
-\s*last_vma_end = vma->vm_end;
-(\s*)\}/$1
+                perl -i -0pe 's/(if (vma->vm_end > last_vma_end)) {
+(s*)(smap_gather_stats(vma, &mss, last_vma_end);)
+s*last_vma_end = vma->vm_end;
+(s*)}/$1
 $2$3
 $3/g' ./fs/proc/task_mmu.c
                 echo "===== DIAG after shrink ====="
