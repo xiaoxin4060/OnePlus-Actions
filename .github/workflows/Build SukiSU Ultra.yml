@@ -649,6 +649,8 @@ jobs:
           echo "🏗️ 开始内核编译..."
           export KBUILD_BUILD_USER="xiaoxiaow"
           export KBUILD_BUILD_HOST="xiaoxiaow_build"
+          export HOSTCFLAGS="-Wno-error -Wno-incompatible-pointer-types-discards-qualifiers -Wno-incompatible-pointer-types"
+          export HOSTLDFLAGS=""
 
           if [ "${{ github.event.inputs.KERNEL_VERSION }}" == "6.1" ]; then
             export KBUILD_BUILD_TIMESTAMP="Tue Mar 10 03:53:33 UTC 2026"
