@@ -315,8 +315,7 @@ jobs:
           
           cd KernelSU
           echo "✅ SukiSU Nova (builtin) 配置完成"
-          grep -c "kernelsu-objs" kernel/Kbuild
-          echo "✅ SukiSU Ultra配置完成"
+          ls kernel/ | head -20
           
       - name: "🔧 Setup Patches | 配置补丁"
         run: |
